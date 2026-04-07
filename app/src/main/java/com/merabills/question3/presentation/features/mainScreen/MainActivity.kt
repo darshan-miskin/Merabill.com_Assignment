@@ -1,0 +1,92 @@
+package com.merabills.question3.presentation.features.mainScreen
+
+import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.metrics.performance.JankStats
+import androidx.recyclerview.widget.RecyclerView
+import com.merabills.question3.R
+import com.merabills.question3.domain.models.Row
+import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdapter
+import com.merabills.question3.presentation.model.RowUi
+import com.merabills.question3.presentation.utils.UiState
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
+
+class MainActivity : AppCompatActivity() {
+
+    //region Jank stats tracking - do not modify
+    private lateinit var jankStatsTracker: JankStats
+    private val totalJankyFrames = AtomicInteger(0)
+    //endregion
+
+    private val viewModel: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+
+        val rowAdapter = RowAdapter()
+        findViewById<RecyclerView>(R.id.rv_main).adapter = rowAdapter
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED){
+                viewModel.rowState.collect {
+                    when(it){
+                        is UiState.Error -> {}
+                        UiState.Loading -> {}
+                        is UiState.Success<List<RowUi>> -> rowAdapter.submitList(it.data)
+                    }
+                }
+            }
+        }
+
+
+
+        //region Jank stats tracking - do not modify
+        val totalJankyFramesLiveData = MutableLiveData(0)
+        findViewById<Button>(R.id.resetButton).setOnClickListener {
+            totalJankyFrames.set(0)
+            totalJankyFramesLiveData.value = totalJankyFrames.get()
+        }
+
+        val jankStatsListener = JankStats.OnFrameListener { frameData ->
+            if (frameData.isJank)
+                totalJankyFramesLiveData.postValue(totalJankyFrames.incrementAndGet())
+        }
+        jankStatsTracker = JankStats.createAndTrack(window, jankStatsListener)
+
+        val jankStatsTextView = findViewById<TextView>(R.id.jankStatsTextView)
+        totalJankyFramesLiveData.observe(this) { jankyFrames ->
+            jankStatsTextView.text = getString(R.string.jank_stats, jankyFrames)
+        }
+        //endregion
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        //region Jank stats tracking - do not modify
+        if (::jankStatsTracker.isInitialized) {
+            jankStatsTracker.isTrackingEnabled = true
+        }
+        //endregion
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        //region Jank stats tracking - do not modify
+        if (::jankStatsTracker.isInitialized) {
+            jankStatsTracker.isTrackingEnabled = false
+        }
+        //endregion
+    }
+}
