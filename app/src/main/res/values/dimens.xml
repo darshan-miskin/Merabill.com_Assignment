@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="size_view_box">32dp</dimen>
+    <dimen name="size_text_index">10sp</dimen>
+</resources>

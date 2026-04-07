@@ -1,0 +1,29 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color white
+dimen size_text_index
+dimen size_view_box
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+id jankStatsTextView
+id ll_jank_stats
+id main
+id resetButton
+id rv_main
+id rv_row
+id tv_index
+id view_box
+layout activity_main
+layout layout_recycler_box
+layout layout_recycler_row
+mipmap ic_launcher
+mipmap ic_launcher_round
+string app_name
+string jank_stats
+string placeholder_text
+string reset_button_text
+style Base.Theme.Question3
+style Theme.Question3
+xml backup_rules
+xml data_extraction_rules

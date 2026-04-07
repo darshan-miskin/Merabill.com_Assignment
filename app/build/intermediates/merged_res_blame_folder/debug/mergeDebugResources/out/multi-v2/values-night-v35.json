@@ -1,0 +1,52 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.merabills.question3.app-mergeDebugResources-34:/values-night-v35/values-night-v35.xml",
+            "map": [
+                {
+                    "source": "E:\\Android\\Assignments\\merabill.com_assignment\\app\\src\\main\\res\\values-night-v35\\themes.xml",
+                    "from": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "59",
+                        "endLines": "8",
+                        "endColumns": "12",
+                        "endOffsets": "356"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "7",
+                        "endColumns": "12",
+                        "endOffsets": "243"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "C:\\Users\\Admin\\.gradle\\daemon\\8.13\\com.merabills.question3.app-mergeDebugResources-34:\\values-night-v35\\values-night-v35.xml",
+            "map": [
+                {
+                    "source": "E:\\Android\\Assignments\\merabill.com_assignment\\app\\src\\main\\res\\values-night-v35\\themes.xml",
+                    "from": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "59",
+                        "endLines": "8",
+                        "endColumns": "12",
+                        "endOffsets": "356"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "7",
+                        "endColumns": "12",
+                        "endOffsets": "243"
+                    }
+                }
+            ]
+        }
+    ]
+}
