@@ -22,8 +22,6 @@ class MainActivity : AppCompatActivity() {
     private val totalJankyFrames = AtomicInteger(0)
     //endregion
 
-    private lateinit var binding: ActivityMainBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -44,7 +42,6 @@ class MainActivity : AppCompatActivity() {
         //region Jank stats tracking - do not modify
         val totalJankyFramesLiveData = MutableLiveData(0)
         findViewById<Button>(R.id.resetButton).setOnClickListener {
-//        binding.resetButton.setOnClickListener {
             totalJankyFrames.set(0)
             totalJankyFramesLiveData.value = totalJankyFrames.get()
         }
@@ -56,7 +53,6 @@ class MainActivity : AppCompatActivity() {
         jankStatsTracker = JankStats.createAndTrack(window, jankStatsListener)
 
         val jankStatsTextView = findViewById<TextView>(R.id.jankStatsTextView)
-//        val jankStatsTextView = binding.jankStatsTextView
         totalJankyFramesLiveData.observe(this) { jankyFrames ->
             jankStatsTextView.text = getString(R.string.jank_stats, jankyFrames)
         }

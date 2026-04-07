@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.data.Box
 import com.merabills.question3.data.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
+import com.merabills.question3.utils.getRandomColor
 import kotlin.random.Random
 
 class BoxAdapter: ListAdapter<Box, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
@@ -19,13 +20,7 @@ class BoxAdapter: ListAdapter<Box, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
     override fun onBindViewHolder(holder: BoxViewHolder, position: Int) {
         val item = getItem(position)
         holder.binding.tvIndex.text = item.number.toString()
-
-        val red = Random.nextInt(256)
-        val green = Random.nextInt(256)
-        val blue = Random.nextInt(256)
-
-        val randomColor = Color.rgb(red, green, blue)
-        holder.binding.viewBox.setBackgroundColor(randomColor)
+        holder.binding.viewBox.setBackgroundColor(getRandomColor())
     }
 
     inner class BoxViewHolder(val binding: LayoutRecyclerBoxBinding): RecyclerView.ViewHolder(binding.root)
