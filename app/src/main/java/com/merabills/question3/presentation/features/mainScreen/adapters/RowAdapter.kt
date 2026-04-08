@@ -11,7 +11,7 @@ import com.merabills.question3.presentation.utils.RowDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerRowBinding
 import com.merabills.question3.presentation.model.BoxUi
 
-class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Unit) :
+class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
     ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
     private val viewPool = RecyclerView.RecycledViewPool().also {
         it.setMaxRecycledViews(1, 10000)
@@ -47,7 +47,8 @@ class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter)
             boxAdapterMap[row.id] = adapter
         }else
             holder.binding.rvRow.adapter = boxAdapterMap[row.id]
-        boxAdapterMap[row.id]?.submitList(ArrayList(row.list))
+
+        boxAdapterMap.getValue(row.id).submitList(ArrayList(row.list))
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
@@ -56,7 +57,10 @@ class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter)
             // absoluteAdapterPosition is sometimes outdated and wrong after scroll
             // currentList[rowPos].list[boxPos].id} gives incorrect data i.e currentList is sometimes outdated
 
-            onClick.invoke(rowPos, boxPos, boxAdapterMap.getValue(rowPos))
+            val isRowDeleted = onClick.invoke(rowPos, boxPos, boxAdapterMap.getValue(rowPos))
+
+//            if (isRowDeleted)
+//                boxAdapterMap.remove(rowPos)
         }
     }
 }

@@ -41,7 +41,6 @@ class MainViewModel: ViewModel() {
         if (currentState is UiState.Success) {
             val rowList = currentState.data
             val boxList = rowList[rowPos].list
-            boxList.removeAt(boxPos)
 
             if (boxList.isEmpty()) rowList.removeAt(rowPos)
 
