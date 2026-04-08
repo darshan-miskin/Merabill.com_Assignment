@@ -1,26 +1,68 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.RowDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerRowBinding
+import com.merabills.question3.presentation.model.BoxUi
 
-class RowAdapter: ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
+class RowAdapter(val onClick: (rowId: Int, boxId: Int) -> Unit) :
+    ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
+    private val viewPool = RecyclerView.RecycledViewPool()
+
+//    init {
+//        setHasStableIds(true)
+//    }
+//
+//    override fun getItemId(position: Int): Long {
+//        return getItem(position).id.toLong()
+//    }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-        val binding = LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
+        val binding =
+            LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
+        viewPool.setMaxRecycledViews(viewType, 10000)
+        binding.rvRow.setRecycledViewPool(viewPool)
+        binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
+            it.orientation = LinearLayoutManager.HORIZONTAL
+            it.initialPrefetchItemCount = 100
+        }
         return MainViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
-        holder.binding.rvRow.adapter = holder.adapter
-        holder.adapter.submitList(getItem(position).list)
+        val row = getItem(position)
+        if (!holder.isAdapterSet) {
+            holder.isAdapterSet = true
+            holder.row = row
+
+            holder.adapter = BoxAdapter(row.id, holder.boxClickListener)
+            holder.binding.rvRow.adapter = holder.adapter
+            holder.adapter.submitList(ArrayList(row.list))
+        }
     }
 
-    inner class MainViewHolder(val binding: LayoutRecyclerRowBinding): RecyclerView.ViewHolder(binding.root){
-        val adapter = BoxAdapter()
+    inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+        var isAdapterSet = false
+        lateinit var adapter: BoxAdapter
+        lateinit var row: RowUi
+        val boxClickListener: (rowId: Int, box: BoxUi) -> Unit = listener@{ rowId, box ->
+
+            val boxList = row.list
+            boxList.remove(box)
+            adapter.submitList(ArrayList(boxList))
+
+            if(row.list.isEmpty()) {
+                val newList = ArrayList(currentList)
+                newList.remove(row)
+                submitList(newList)
+            }
+        }
     }
 }

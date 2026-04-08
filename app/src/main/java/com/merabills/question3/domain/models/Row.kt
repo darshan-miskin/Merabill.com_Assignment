@@ -1,3 +1,3 @@
 package com.merabills.question3.domain.models
 
-data class Row(val number: Int, val list: List<Box>)
+data class Row(val id: Int, val list: ArrayList<Box>)

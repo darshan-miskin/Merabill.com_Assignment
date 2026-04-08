@@ -8,22 +8,29 @@ import com.merabills.question3.domain.utils.Result
 import com.merabills.question3.domain.MainRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlin.math.min
 import kotlin.random.Random
 
 class MainRepositoryImpl: MainRepository {
-    override fun getMainData(): Flow<Result<List<Row>>> = flow {
+    override fun getMainData(): Flow<Result<ArrayList<Row>>> = flow {
         val rows = ArrayList<RowDto>()
-        repeat(10_000){ rowNumber ->
+
+        var boxCounter = 0
+        var rowCounter = 0
+        while (boxCounter < 10_000){
             val boxes = ArrayList<BoxDto>()
-            repeat(Random(rowNumber).nextInt(1, 100)){ boxNumber ->
-                boxes.add(BoxDto(boxNumber))
+            val end = min(100,10_000 - boxCounter)
+            repeat(if (end<100) end else Random.nextInt(1, end)){
+                boxes.add(BoxDto(boxCounter))
+                boxCounter++
             }
-            rows.add(RowDto(rowNumber, boxes))
+            rows.add(RowDto(rowCounter, boxes))
+            rowCounter++
         }
         //Simulate network call, above code can also be placed in RemoteDataSource.kt
 
         //with a little change, data from local data source(database), can also be fetched & inserted here
-        emit(Result.Success(rows.map { it.toDomain() }))
+        emit(Result.Success(rows.map { it.toDomain() } as ArrayList<Row>))
     }
 
 }

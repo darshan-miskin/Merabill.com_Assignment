@@ -1,4 +1,4 @@
 package com.merabills.question3.presentation.model
 
 //Separate data class for Ui Model, to keep the ui decoupled from network data
-data class BoxUi(val number: Int)
+data class BoxUi(val id: Int)

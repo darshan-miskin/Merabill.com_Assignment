@@ -9,13 +9,14 @@ import com.merabills.question3.domain.models.Row
 import com.merabills.question3.presentation.mapper.toUi
 import com.merabills.question3.presentation.utils.UiState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MainViewModel: ViewModel() {
     private val repository = MainRepositoryImpl()
-    private val _rowUiState = MutableStateFlow<UiState<List<RowUi>>>(UiState.Loading)
+    private val _rowUiState = MutableStateFlow<UiState<ArrayList<RowUi>>>(UiState.Loading)
     val rowState get() = _rowUiState.asStateFlow()
 
     init {
@@ -28,8 +29,26 @@ class MainViewModel: ViewModel() {
                 when(it){
                     is Result.Error -> _rowUiState.emit(UiState.Error(it.message, it.exception, it.code))
                     Result.Loading -> _rowUiState.emit(UiState.Loading)
-                    is Result.Success<List<Row>> -> _rowUiState.emit(UiState.Success(it.data.map { row -> row.toUi() }))
+                    is Result.Success<ArrayList<Row>> -> _rowUiState.emit(UiState.Success(it.data.map { row -> row.toUi() } as ArrayList<RowUi>))
                 }
+            }
+        }
+    }
+
+    fun deleteBox(rowPos: Int, boxPos: Int) {
+        val currentState = _rowUiState.value
+
+        if (currentState is UiState.Success) {
+            val rowList = currentState.data
+            val boxList = rowList[rowPos].list
+            boxList.removeAt(boxPos)
+
+            if (boxList.isEmpty()) rowList.removeAt(rowPos)
+
+            viewModelScope.launch {
+                _rowUiState.emit(UiState.Loading)
+                delay(50)
+                _rowUiState.emit(UiState.Success(rowList))
             }
         }
     }

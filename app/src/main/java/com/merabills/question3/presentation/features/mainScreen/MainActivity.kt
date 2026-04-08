@@ -1,6 +1,7 @@
 package com.merabills.question3.presentation.features.mainScreen
 
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -33,16 +34,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
 
-        val rowAdapter = RowAdapter()
-        findViewById<RecyclerView>(R.id.rv_main).adapter = rowAdapter
+        val rowAdapter = RowAdapter{ rowPos, boxPos ->
+//            viewModel.deleteBox(rowPos, boxPos)
+        }
+        findViewById<RecyclerView>(R.id.rv_main).apply {
+            adapter = rowAdapter
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED){
                 viewModel.rowState.collect {
                     when(it){
-                        is UiState.Error -> {}
-                        UiState.Loading -> {}
-                        is UiState.Success<List<RowUi>> -> rowAdapter.submitList(it.data)
+                        is UiState.Error -> {/*TODO: Show error state ui*/}
+                        UiState.Loading -> {/*TODO: Show loading state ui*/}
+                        is UiState.Success<ArrayList<RowUi>> -> {
+                            rowAdapter.submitList(it.data)
+                        }
                     }
                 }
             }
