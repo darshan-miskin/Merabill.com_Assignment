@@ -10,16 +10,16 @@ import com.merabills.question3.presentation.utils.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
 import com.merabills.question3.presentation.utils.getRandomColor
 
-class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int, adapter: BoxAdapter) -> Unit) :
+class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
 
-//    init {
-//        setHasStableIds(true)
-//    }
-//
-//    override fun getItemId(position: Int): Long {
-//        return getItem(position).id.toLong()
-//    }
+    init {
+        setHasStableIds(true)
+    }
+
+    override fun getItemId(position: Int): Long {
+        return getItem(position).id.toLong()
+    }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): BoxViewHolder {
         val binding =
@@ -29,9 +29,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
 
     override fun onBindViewHolder(holder: BoxViewHolder, position: Int) {
         val item = getItem(position)
-        holder.box = item
         holder.rowId = rowId  //required to get correct row
-        holder.adapter = this
         holder.binding.tvRow.text = rowId.toString()
         holder.binding.tvIndex.text = item.id.toString()
         holder.binding.viewBox.setBackgroundColor(getRandomColor())
@@ -39,18 +37,12 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
 
     inner class BoxViewHolder(val binding: LayoutRecyclerBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        lateinit var box: BoxUi
         var rowId = -1
-        lateinit var adapter: BoxAdapter
 
         init {
             binding.root.setOnClickListener {
-                Log.d("asdf BoxAdapter","boxIndex: $absoluteAdapterPosition \t boxUi.id: ${box.id}")
-//                val boxList = ArrayList(currentList) //currentList is wrong and outdated!
-//                boxList.removeAt(absoluteAdapterPosition)   //absoluteAdapterPosition & box.id are correct
-//                submitList(boxList)
-
-                onClick.invoke(rowId, absoluteAdapterPosition, adapter)
+                if (absoluteAdapterPosition < 0) return@setOnClickListener //added safety when clicking fast
+                onClick.invoke(rowId, absoluteAdapterPosition)
             }
         }
     }

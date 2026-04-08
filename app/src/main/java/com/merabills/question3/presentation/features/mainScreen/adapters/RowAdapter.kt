@@ -17,52 +17,46 @@ class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter)
         it.setMaxRecycledViews(1, 10000)
     }
 
-//    init {
-//        setHasStableIds(true)
-//    }
-//
-//    override fun getItemId(position: Int): Long {
-//        return getItem(position).id.toLong()
-//    }
+    private val boxAdapterMap = HashMap<Int, BoxAdapter>()
+
+    init {
+        setHasStableIds(true)
+    }
+
+    override fun getItemId(position: Int): Long {
+        return getItem(position).id.toLong()
+    }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
         val binding =
             LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
         binding.rvRow.setRecycledViewPool(viewPool)
+        binding.rvRow.setItemViewCacheSize(100)
         binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
             it.orientation = LinearLayoutManager.HORIZONTAL
-            it.initialPrefetchItemCount = 100
+            it.initialPrefetchItemCount = 20
         }
         return MainViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
-        val adapter = BoxAdapter(row.id, holder.boxClickListener)
-        holder.binding.rvRow.adapter = adapter
-        adapter.submitList(row.list)
+        if(boxAdapterMap[row.id] == null) {
+            val adapter = BoxAdapter(row.id, holder.boxClickListener)
+            holder.binding.rvRow.adapter = adapter
+            boxAdapterMap[row.id] = adapter
+        }else
+            holder.binding.rvRow.adapter = boxAdapterMap[row.id]
+        boxAdapterMap[row.id]?.submitList(ArrayList(row.list))
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val boxClickListener: (rowPos: Int, boxPos: Int, adapter: BoxAdapter) -> Unit = listener@{ rowPos, boxPos, adapter -> //rowPos & boxPos are correct everytime!
-            //absoluteAdapterPosition and holder.row are sometimes outdated and wrong after scroll
+        val boxClickListener: (rowPos: Int, boxPos: Int) -> Unit = listener@{ rowPos, boxPos -> //rowPos & boxPos are correct everytime!
+            // absoluteAdapterPosition is sometimes outdated and wrong after scroll
+            // currentList[rowPos].list[boxPos].id} gives incorrect data i.e currentList is sometimes outdated
 
-            val boxList = ArrayList(adapter.currentList)
-            Log.d("asdf RowAdapter","boxAdapter.holder.rowId: $rowPos")
-            Log.d("asdf RowAdapter","deletingBox: ${boxList[boxPos].id}")
-
-            boxList.removeAt(boxPos)
-            adapter.submitList(boxList)
-
-            onClick.invoke(rowPos, boxPos, adapter)
-
-//            if (currentList[rowPos].list.isEmpty()) {
-//                val newList = ArrayList(currentList)
-//                newList.removeAt(rowPos)
-//                submitList(newList)
-//            }
-
+            onClick.invoke(rowPos, boxPos, boxAdapterMap.getValue(rowPos))
         }
     }
 }

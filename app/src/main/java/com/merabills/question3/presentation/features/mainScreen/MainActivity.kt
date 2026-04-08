@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
 import com.merabills.question3.domain.models.Row
@@ -26,24 +27,34 @@ class MainActivity : AppCompatActivity() {
     private lateinit var jankStatsTracker: JankStats
     private val totalJankyFrames = AtomicInteger(0)
     //endregion
-
     private val viewModel: MainViewModel by viewModels()
+    private lateinit var rowAdapter: RowAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
 
-        val rowAdapter = RowAdapter{ rowPos, boxPos, boxAdapter ->
+        rowAdapter = RowAdapter{ rowPos, boxPos, boxAdapter ->
+            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
+            val boxList = rowList[rowPos].list
+            boxList.removeAt(boxPos)
+            boxAdapter.submitList(ArrayList(boxList))
 
-//            val boxList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data[rowPos].list
-//            boxList.removeAt(boxPos)
-//            boxAdapter.submitList(ArrayList(boxList))
+            if (boxList.isEmpty()){
+                rowList.removeAt(rowPos)
+                rowAdapter.submitList(ArrayList(rowList))
+            }
 
 //            viewModel.deleteBox(rowPos, boxPos)
         }
         findViewById<RecyclerView>(R.id.rv_main).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity).also {
+                it.orientation = LinearLayoutManager.VERTICAL
+                it.initialPrefetchItemCount = 50
+            }
             adapter = rowAdapter
+            setItemViewCacheSize(10)
         }
 
         lifecycleScope.launch {
