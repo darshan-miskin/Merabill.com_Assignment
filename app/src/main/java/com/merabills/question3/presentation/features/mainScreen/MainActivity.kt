@@ -34,7 +34,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
 
-        val rowAdapter = RowAdapter{ rowPos, boxPos ->
+        val rowAdapter = RowAdapter{ rowPos, boxPos, boxAdapter ->
+
+//            val boxList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data[rowPos].list
+//            boxList.removeAt(boxPos)
+//            boxAdapter.submitList(ArrayList(boxList))
+
 //            viewModel.deleteBox(rowPos, boxPos)
         }
         findViewById<RecyclerView>(R.id.rv_main).apply {

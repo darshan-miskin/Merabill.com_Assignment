@@ -10,7 +10,7 @@ import com.merabills.question3.presentation.utils.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
 import com.merabills.question3.presentation.utils.getRandomColor
 
-class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int) -> Unit) :
+class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int, adapter: BoxAdapter) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
 
 //    init {
@@ -31,6 +31,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
         val item = getItem(position)
         holder.box = item
         holder.rowId = rowId  //required to get correct row
+        holder.adapter = this
         holder.binding.tvRow.text = rowId.toString()
         holder.binding.tvIndex.text = item.id.toString()
         holder.binding.viewBox.setBackgroundColor(getRandomColor())
@@ -40,6 +41,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
         RecyclerView.ViewHolder(binding.root) {
         lateinit var box: BoxUi
         var rowId = -1
+        lateinit var adapter: BoxAdapter
 
         init {
             binding.root.setOnClickListener {
@@ -48,7 +50,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
 //                boxList.removeAt(absoluteAdapterPosition)   //absoluteAdapterPosition & box.id are correct
 //                submitList(boxList)
 
-                onClick.invoke(rowId, absoluteAdapterPosition)
+                onClick.invoke(rowId, absoluteAdapterPosition, adapter)
             }
         }
     }

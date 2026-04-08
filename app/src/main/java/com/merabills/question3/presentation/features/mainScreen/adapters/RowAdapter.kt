@@ -11,9 +11,11 @@ import com.merabills.question3.presentation.utils.RowDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerRowBinding
 import com.merabills.question3.presentation.model.BoxUi
 
-class RowAdapter(val onClick: (rowId: Int, boxId: Int) -> Unit) :
+class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Unit) :
     ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
-    private val viewPool = RecyclerView.RecycledViewPool()
+    private val viewPool = RecyclerView.RecycledViewPool().also {
+        it.setMaxRecycledViews(1, 10000)
+    }
 
 //    init {
 //        setHasStableIds(true)
@@ -26,7 +28,6 @@ class RowAdapter(val onClick: (rowId: Int, boxId: Int) -> Unit) :
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
         val binding =
             LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
-        viewPool.setMaxRecycledViews(viewType, 10000)
         binding.rvRow.setRecycledViewPool(viewPool)
         binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
             it.orientation = LinearLayoutManager.HORIZONTAL
@@ -44,15 +45,17 @@ class RowAdapter(val onClick: (rowId: Int, boxId: Int) -> Unit) :
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val boxClickListener: (rowPos: Int, boxPos: Int) -> Unit = listener@{ rowPos, boxPos -> //rowPos & boxPos are correct everytime!
+        val boxClickListener: (rowPos: Int, boxPos: Int, adapter: BoxAdapter) -> Unit = listener@{ rowPos, boxPos, adapter -> //rowPos & boxPos are correct everytime!
             //absoluteAdapterPosition and holder.row are sometimes outdated and wrong after scroll
+
+            val boxList = ArrayList(adapter.currentList)
             Log.d("asdf RowAdapter","boxAdapter.holder.rowId: $rowPos")
-            val boxList = currentList[rowPos].list
-
             Log.d("asdf RowAdapter","deletingBox: ${boxList[boxPos].id}")
-//            boxList.removeAt(boxPos)
 
-//            adapter.submitList(ArrayList(boxList))
+            boxList.removeAt(boxPos)
+            adapter.submitList(boxList)
+
+            onClick.invoke(rowPos, boxPos, adapter)
 
 //            if (currentList[rowPos].list.isEmpty()) {
 //                val newList = ArrayList(currentList)
