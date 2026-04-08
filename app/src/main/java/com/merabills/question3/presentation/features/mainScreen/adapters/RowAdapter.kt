@@ -37,32 +37,29 @@ class RowAdapter(val onClick: (rowId: Int, boxId: Int) -> Unit) :
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
-        if (!holder.isAdapterSet) {
-            holder.isAdapterSet = true
-            holder.row = row
-
-            holder.adapter = BoxAdapter(row.id, holder.boxClickListener)
-            holder.binding.rvRow.adapter = holder.adapter
-            holder.adapter.submitList(ArrayList(row.list))
-        }
+        val adapter = BoxAdapter(row.id, holder.boxClickListener)
+        holder.binding.rvRow.adapter = adapter
+        adapter.submitList(row.list)
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        var isAdapterSet = false
-        lateinit var adapter: BoxAdapter
-        lateinit var row: RowUi
-        val boxClickListener: (rowId: Int, box: BoxUi) -> Unit = listener@{ rowId, box ->
+        val boxClickListener: (rowPos: Int, boxPos: Int) -> Unit = listener@{ rowPos, boxPos -> //rowPos & boxPos are correct everytime!
+            //absoluteAdapterPosition and holder.row are sometimes outdated and wrong after scroll
+            Log.d("asdf RowAdapter","boxAdapter.holder.rowId: $rowPos")
+            val boxList = currentList[rowPos].list
 
-            val boxList = row.list
-            boxList.remove(box)
-            adapter.submitList(ArrayList(boxList))
+            Log.d("asdf RowAdapter","deletingBox: ${boxList[boxPos].id}")
+//            boxList.removeAt(boxPos)
 
-            if(row.list.isEmpty()) {
-                val newList = ArrayList(currentList)
-                newList.remove(row)
-                submitList(newList)
-            }
+//            adapter.submitList(ArrayList(boxList))
+
+//            if (currentList[rowPos].list.isEmpty()) {
+//                val newList = ArrayList(currentList)
+//                newList.removeAt(rowPos)
+//                submitList(newList)
+//            }
+
         }
     }
 }

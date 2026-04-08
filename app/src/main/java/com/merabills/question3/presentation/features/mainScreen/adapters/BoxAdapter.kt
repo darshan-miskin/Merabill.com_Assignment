@@ -10,7 +10,7 @@ import com.merabills.question3.presentation.utils.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
 import com.merabills.question3.presentation.utils.getRandomColor
 
-class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxId: BoxUi) -> Unit) :
+class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
 
 //    init {
@@ -29,10 +29,8 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxId
 
     override fun onBindViewHolder(holder: BoxViewHolder, position: Int) {
         val item = getItem(position)
-        if(!holder.isDataSet){
-            holder.isDataSet = true
-            holder.box = item
-        }
+        holder.box = item
+        holder.rowId = rowId  //required to get correct row
         holder.binding.tvRow.text = rowId.toString()
         holder.binding.tvIndex.text = item.id.toString()
         holder.binding.viewBox.setBackgroundColor(getRandomColor())
@@ -41,15 +39,16 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxId
     inner class BoxViewHolder(val binding: LayoutRecyclerBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
         lateinit var box: BoxUi
-        var isDataSet = false
+        var rowId = -1
+
         init {
             binding.root.setOnClickListener {
-//                val list = ArrayList(currentList)
-//                if (list.isEmpty()) return@setOnClickListener
-//                list.removeAt(position)
-//                submitList(list)
-                Log.d("asdf BoxAdapter", "rowId: $rowId \t absolute: ${getItem(absoluteAdapterPosition).id} \t binding: ${getItem(bindingAdapterPosition).id} \t boxId: ${box.id}")
-                onClick.invoke(rowId, box)
+                Log.d("asdf BoxAdapter","boxIndex: $absoluteAdapterPosition \t boxUi.id: ${box.id}")
+//                val boxList = ArrayList(currentList) //currentList is wrong and outdated!
+//                boxList.removeAt(absoluteAdapterPosition)   //absoluteAdapterPosition & box.id are correct
+//                submitList(boxList)
+
+                onClick.invoke(rowId, absoluteAdapterPosition)
             }
         }
     }
