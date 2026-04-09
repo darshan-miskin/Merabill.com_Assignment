@@ -1,6 +1,5 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -9,9 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.RowDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerRowBinding
-import com.merabills.question3.presentation.model.BoxUi
 
-class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
+class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
     ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
     private val viewPool = RecyclerView.RecycledViewPool().also {
         it.setMaxRecycledViews(1, 10000)
@@ -53,14 +51,14 @@ class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter)
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val boxClickListener: (rowPos: Int, boxPos: Int) -> Unit = listener@{ rowPos, boxPos -> //rowPos & boxPos are correct everytime!
+        val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = listener@{ rowId, boxPos -> //rowId & boxPos are correct everytime!
             // absoluteAdapterPosition is sometimes outdated and wrong after scroll
-            // currentList[rowPos].list[boxPos].id} gives incorrect data i.e currentList is sometimes outdated
+            // currentList[rowId].list[boxPos].id} gives incorrect data i.e currentList is sometimes outdated
 
-            val isRowDeleted = onClick.invoke(rowPos, boxPos, boxAdapterMap.getValue(rowPos))
+            val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
 
 //            if (isRowDeleted)
-//                boxAdapterMap.remove(rowPos)
+//                boxAdapterMap.remove(rowId)
         }
     }
 }

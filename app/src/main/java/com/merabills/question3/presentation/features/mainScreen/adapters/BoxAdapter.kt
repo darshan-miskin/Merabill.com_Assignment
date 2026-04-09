@@ -1,6 +1,5 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
@@ -9,7 +8,7 @@ import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.utils.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
 
-class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int) -> Unit) :
+class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxPos: Int) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
 
     init {

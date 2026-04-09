@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
 import com.merabills.question3.domain.models.Row
 import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdapter
+import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.UiState
 import kotlinx.coroutines.launch
@@ -35,9 +36,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
 
-        rowAdapter = RowAdapter { rowPos, boxPos, boxAdapter ->
+        rowAdapter = RowAdapter listener@{ rowId, boxPos, boxAdapter ->
+
+            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
+            var row = rowList.find { it.id == rowId }
+            if (row == null) return@listener false
+
+            val boxList = row.list.toMutableList()
+            boxList.removeAt(boxPos)
+            row = row.copy(list = boxList as ArrayList<BoxUi>)
+            rowList.forEachIndexed { index, it ->
+                if (it.id == rowId) rowList[index] = row
+            }
+            boxAdapter.submitList(boxList)
+
 //            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
-//            val boxList = rowList[rowPos].list
+//            val boxList = rowList[rowId].list
 //            boxList.removeAt(boxPos)
 //            boxAdapter.submitList(ArrayList(boxList))
 
@@ -47,7 +61,7 @@ class MainActivity : AppCompatActivity() {
 //                rowAdapter.submitList(newRowList)
 //                isRowDeleted = true
 //            }
-            viewModel.deleteBox(rowPos, boxPos)
+            viewModel.deleteData(rowId, boxPos)
             isRowDeleted
         }
         findViewById<RecyclerView>(R.id.rv_main).apply {
