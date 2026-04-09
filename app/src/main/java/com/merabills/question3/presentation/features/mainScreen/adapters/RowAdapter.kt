@@ -12,7 +12,7 @@ import com.merabills.question3.databinding.LayoutRecyclerRowBinding
 class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
     ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
     private val viewPool = RecyclerView.RecycledViewPool().also {
-        it.setMaxRecycledViews(1, 10000)
+        it.setMaxRecycledViews(1, 60)
     }
 
     private val boxAdapterMap = HashMap<Int, BoxAdapter>()
@@ -29,10 +29,11 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         val binding =
             LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
         binding.rvRow.setRecycledViewPool(viewPool)
-        binding.rvRow.setItemViewCacheSize(100)
+        binding.rvRow.setItemViewCacheSize(5)
+        binding.rvRow.setHasFixedSize(true)
         binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
             it.orientation = LinearLayoutManager.HORIZONTAL
-            it.initialPrefetchItemCount = 20
+            it.initialPrefetchItemCount = 5
         }
         return MainViewHolder(binding)
     }

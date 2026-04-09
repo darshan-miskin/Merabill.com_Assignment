@@ -55,9 +55,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<RecyclerView>(R.id.rv_main).apply {
             layoutManager = LinearLayoutManager(this@MainActivity).also {
                 it.orientation = LinearLayoutManager.VERTICAL
-                it.initialPrefetchItemCount = 50
             }
             adapter = rowAdapter
+            setHasFixedSize(true)
             setItemViewCacheSize(10)
         }
 
