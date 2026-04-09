@@ -52,6 +52,7 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
             boxAdapterMap[row.id] = adapter
         } else
             holder.binding.rvRow.adapter = boxAdapterMap[row.id]
+        boxAdapterMap.getValue(row.id).submitList(row.list)
 
         val state = scrollStates[row.id]
         if (state != null) {
@@ -59,8 +60,6 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         } else {
             holder.binding.rvRow.layoutManager?.scrollToPosition(0)
         }
-
-        boxAdapterMap.getValue(row.id).submitList(row.list)
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
@@ -68,15 +67,10 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
 
         init {
             binding.rvRow.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(
-                    recyclerView: RecyclerView,
-                    dx: Int,
-                    dy: Int
-                ) {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     val key = getItem(absoluteAdapterPosition).id
                     scrollStates[key] = binding.rvRow.layoutManager?.onSaveInstanceState()
                 }
-
             })
         }
 
@@ -85,8 +79,11 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
 
                 val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
 
-                if (isRowDeleted)
+                //free up memory of deleted row
+                if (isRowDeleted) {
                     boxAdapterMap.remove(rowId)
+                    scrollStates.remove(rowId)
+                }
             }
     }
 }

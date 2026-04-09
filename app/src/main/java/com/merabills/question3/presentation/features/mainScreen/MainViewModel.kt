@@ -59,7 +59,7 @@ class MainViewModel: ViewModel() {
                 }
                 return true
             }
-            //Note: Notify the server about deletion of item.
+            //Code to notify the server about deletion of item.
         }
 
         return false
