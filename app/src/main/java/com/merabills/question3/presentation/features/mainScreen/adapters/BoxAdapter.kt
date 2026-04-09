@@ -28,7 +28,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxPo
     override fun onBindViewHolder(holder: BoxViewHolder, position: Int) {
         val item = getItem(position)
         holder.rowId = rowId  //required to get correct row
-        holder.binding.tvRow.text = rowId.toString()
+//        holder.binding.tvRow.text = rowId.toString()   //was added for debugging
         holder.binding.tvIndex.text = item.id.toString()
         holder.binding.viewBox.setBackgroundColor(item.color)
     }
