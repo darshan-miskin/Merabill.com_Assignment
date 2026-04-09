@@ -50,19 +50,7 @@ class MainActivity : AppCompatActivity() {
             }
             boxAdapter.submitList(boxList)
 
-//            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
-//            val boxList = rowList[rowId].list
-//            boxList.removeAt(boxPos)
-//            boxAdapter.submitList(ArrayList(boxList))
-
-            var isRowDeleted = false
-//            if (boxList.isEmpty()){
-//                val newRowList = rowList.filter { it.list.isNotEmpty() }
-//                rowAdapter.submitList(newRowList)
-//                isRowDeleted = true
-//            }
             viewModel.deleteData(rowId, boxPos)
-            isRowDeleted
         }
         findViewById<RecyclerView>(R.id.rv_main).apply {
             layoutManager = LinearLayoutManager(this@MainActivity).also {

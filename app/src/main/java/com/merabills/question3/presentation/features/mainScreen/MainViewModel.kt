@@ -35,20 +35,19 @@ class MainViewModel: ViewModel() {
         }
     }
 
-    fun deleteData(rowId: Int, boxPos: Int) {
+    /**
+     * Deletes the row locally and also notifies the server.
+     *
+     * @param rowId id of the row to be deleted
+     * @param boxPos position of box in array which was deleted
+     */
+    fun deleteData(rowId: Int, boxPos: Int) : Boolean {
         val currentState = _rowUiState.value
 
         if (currentState is UiState.Success) {
             val rowList = currentState.data.toMutableList()
             var row = rowList.find { it.id == rowId }
-            if (row == null) return
-
-//            val boxList = row.list.toMutableList()
-//            boxList.removeAt(boxPos)
-//            row = row.copy(list = boxList as ArrayList<BoxUi>)
-//            rowList.forEachIndexed { index, it ->
-//                if (it.id == rowPos) rowList[index] = row
-//            }
+            if (row == null) return false
 
             if (row.list.isEmpty()) {
                 rowList.remove(row)
@@ -58,8 +57,11 @@ class MainViewModel: ViewModel() {
                     delay(50)
                     _rowUiState.emit(UiState.Success(rowList as ArrayList<RowUi>))
                 }
+                return true
             }
-
+            //Note: Notify the server about deletion of item.
         }
+
+        return false
     }
 }

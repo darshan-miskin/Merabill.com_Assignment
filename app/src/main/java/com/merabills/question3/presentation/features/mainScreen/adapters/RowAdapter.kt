@@ -53,12 +53,11 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         RecyclerView.ViewHolder(binding.root) {
         val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = listener@{ rowId, boxPos -> //rowId & boxPos are correct everytime!
             // absoluteAdapterPosition is sometimes outdated and wrong after scroll
-            // currentList[rowId].list[boxPos].id} gives incorrect data i.e currentList is sometimes outdated
 
             val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
 
-//            if (isRowDeleted)
-//                boxAdapterMap.remove(rowId)
+            if (isRowDeleted)
+                boxAdapterMap.remove(rowId)
         }
     }
 }
