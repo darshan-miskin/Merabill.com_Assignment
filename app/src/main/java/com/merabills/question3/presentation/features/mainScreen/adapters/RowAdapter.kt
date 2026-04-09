@@ -1,5 +1,6 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
+import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,8 +16,12 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         it.setMaxRecycledViews(1, 60)
     }
 
-    //Storing adapters in a map avoids constant adapter allocation & de-allocation in memory, reducing gc calls.
-    private val boxAdapterMap = HashMap<Int, BoxAdapter>()
+    //Storing adapters in a map avoids constant memory allocation & de-allocation while vertical scrolling as well as
+    //during configuration changes, reducing gc calls.
+    val boxAdapterMap = HashMap<Int, BoxAdapter>()
+
+    //saving scroll states for better user experience
+    val scrollStates = HashMap<Int, Parcelable?>()
 
     init {
         setHasStableIds(true)
@@ -41,25 +46,47 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
-        if(boxAdapterMap[row.id] == null) {
+        if (boxAdapterMap[row.id] == null) {
             val adapter = BoxAdapter(row.id, holder.boxClickListener)
             holder.binding.rvRow.adapter = adapter
             boxAdapterMap[row.id] = adapter
-        }else
+        } else
             holder.binding.rvRow.adapter = boxAdapterMap[row.id]
+
+        val state = scrollStates[row.id]
+        if (state != null) {
+            holder.binding.rvRow.layoutManager?.onRestoreInstanceState(state)
+        } else {
+            holder.binding.rvRow.layoutManager?.scrollToPosition(0)
+        }
 
         boxAdapterMap.getValue(row.id).submitList(row.list)
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = { rowId, boxPos -> //rowId & boxPos are correct everytime!
-            // absoluteAdapterPosition is sometimes outdated and wrong after scroll
 
-            val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
+        init {
+            binding.rvRow.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(
+                    recyclerView: RecyclerView,
+                    dx: Int,
+                    dy: Int
+                ) {
+                    val key = getItem(absoluteAdapterPosition).id
+                    scrollStates[key] = binding.rvRow.layoutManager?.onSaveInstanceState()
+                }
 
-            if (isRowDeleted)
-                boxAdapterMap.remove(rowId)
+            })
         }
+
+        val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = { rowId, boxPos -> //rowId & boxPos are correct everytime!
+                // absoluteAdapterPosition is sometimes outdated and wrong after scroll
+
+                val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
+
+                if (isRowDeleted)
+                    boxAdapterMap.remove(rowId)
+            }
     }
 }

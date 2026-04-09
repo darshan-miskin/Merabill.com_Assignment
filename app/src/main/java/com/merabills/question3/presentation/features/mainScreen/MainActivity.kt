@@ -1,6 +1,7 @@
 package com.merabills.question3.presentation.features.mainScreen
 
 import android.os.Bundle
+import android.os.Parcelable
 import android.util.Log
 import android.widget.Button
 import android.widget.TextView
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
 import com.merabills.question3.domain.models.Row
+import com.merabills.question3.presentation.features.mainScreen.adapters.BoxAdapter
 import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdapter
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.model.RowUi
@@ -31,8 +33,21 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private lateinit var rowAdapter: RowAdapter
 
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+
+        //saving scroll states & child adapters during configuration changes
+        val stateMap = HashMap(rowAdapter.scrollStates)
+        outState.putSerializable("NESTED_SCROLL_STATE", stateMap)
+
+        val childAdapters = HashMap(rowAdapter.boxAdapterMap)
+        outState.putSerializable("CHILD_ADAPTERS", childAdapters)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //intentionally not using view/databinding here, as binding requires changes in current JankStats setup.
         setContentView(R.layout.activity_main)
 
 
@@ -52,6 +67,17 @@ class MainActivity : AppCompatActivity() {
 
             viewModel.deleteData(rowId, boxPos)
         }
+
+        //restoring scroll states & child adapters after configuration changes
+        val savedScrolls = savedInstanceState?.getSerializable("NESTED_SCROLL_STATE") as? HashMap<Int, Parcelable?>
+        if (savedScrolls != null) {
+            rowAdapter.scrollStates.putAll(savedScrolls)
+        }
+        val childAdapters = savedInstanceState?.getSerializable("CHILD_ADAPTERS") as? HashMap<Int, BoxAdapter>
+        if (childAdapters != null) {
+            rowAdapter.boxAdapterMap.putAll(childAdapters)
+        }
+
         findViewById<RecyclerView>(R.id.rv_main).apply {
             layoutManager = LinearLayoutManager(this@MainActivity).also {
                 it.orientation = LinearLayoutManager.VERTICAL
