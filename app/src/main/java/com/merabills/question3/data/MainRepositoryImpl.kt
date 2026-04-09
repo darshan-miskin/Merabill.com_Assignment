@@ -6,6 +6,7 @@ import com.merabills.question3.data.model.RowDto
 import com.merabills.question3.domain.models.Row
 import com.merabills.question3.domain.utils.Result
 import com.merabills.question3.domain.MainRepository
+import com.merabills.question3.presentation.utils.getRandomColor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlin.math.min
@@ -21,7 +22,7 @@ class MainRepositoryImpl: MainRepository {
             val boxes = ArrayList<BoxDto>()
             val end = min(100,10_000 - boxCounter)
             repeat(if (end<100) end else Random.nextInt(1, end)){
-                boxes.add(BoxDto(boxCounter))
+                boxes.add(BoxDto(boxCounter, getRandomColor()))
                 boxCounter++
             }
             rows.add(RowDto(rowCounter, boxes))

@@ -8,7 +8,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.utils.BoxDiffUtil
 import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
-import com.merabills.question3.presentation.utils.getRandomColor
 
 class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxPos: Int) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
@@ -32,7 +31,7 @@ class BoxAdapter(private val rowId: Int, private val onClick: (rowPos: Int, boxP
         holder.rowId = rowId  //required to get correct row
         holder.binding.tvRow.text = rowId.toString()
         holder.binding.tvIndex.text = item.id.toString()
-        holder.binding.viewBox.setBackgroundColor(getRandomColor())
+        holder.binding.viewBox.setBackgroundColor(item.color)
     }
 
     inner class BoxViewHolder(val binding: LayoutRecyclerBoxBinding) :
