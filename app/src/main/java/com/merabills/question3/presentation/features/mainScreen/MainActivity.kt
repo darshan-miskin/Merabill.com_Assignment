@@ -36,18 +36,18 @@ class MainActivity : AppCompatActivity() {
 
 
         rowAdapter = RowAdapter { rowPos, boxPos, boxAdapter ->
-            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
-            val boxList = rowList[rowPos].list
-            boxList.removeAt(boxPos)
-            boxAdapter.submitList(ArrayList(boxList))
+//            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
+//            val boxList = rowList[rowPos].list
+//            boxList.removeAt(boxPos)
+//            boxAdapter.submitList(ArrayList(boxList))
 
             var isRowDeleted = false
-            if (boxList.isEmpty()){
-                val newRowList = rowList.filter { it.list.isNotEmpty() }
-                rowAdapter.submitList(newRowList)
-                isRowDeleted = true
-            }
-//            viewModel.deleteBox(rowPos, boxPos)
+//            if (boxList.isEmpty()){
+//                val newRowList = rowList.filter { it.list.isNotEmpty() }
+//                rowAdapter.submitList(newRowList)
+//                isRowDeleted = true
+//            }
+            viewModel.deleteBox(rowPos, boxPos)
             isRowDeleted
         }
         findViewById<RecyclerView>(R.id.rv_main).apply {

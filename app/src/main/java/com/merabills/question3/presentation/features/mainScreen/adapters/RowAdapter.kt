@@ -48,7 +48,7 @@ class RowAdapter(val onClick: (rowPos: Int, boxPos: Int, boxAdapter: BoxAdapter)
         }else
             holder.binding.rvRow.adapter = boxAdapterMap[row.id]
 
-        boxAdapterMap.getValue(row.id).submitList(ArrayList(row.list))
+        boxAdapterMap.getValue(row.id).submitList(row.list)
     }
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :

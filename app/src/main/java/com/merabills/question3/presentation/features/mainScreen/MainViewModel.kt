@@ -7,6 +7,7 @@ import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.domain.utils.Result
 import com.merabills.question3.domain.models.Row
 import com.merabills.question3.presentation.mapper.toUi
+import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.utils.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -39,16 +40,27 @@ class MainViewModel: ViewModel() {
         val currentState = _rowUiState.value
 
         if (currentState is UiState.Success) {
-            val rowList = currentState.data
-            val boxList = rowList[rowPos].list
+            val rowList = currentState.data.toMutableList()
+            var row = rowList.find { it.id == rowPos }
+            if (row == null) return
 
-            if (boxList.isEmpty()) rowList.removeAt(rowPos)
+            val boxList = row.list.toMutableList()
+            boxList.removeAt(boxPos)
+            row = row.copy(list = boxList as ArrayList<BoxUi>)
+
+            rowList.forEachIndexed { index, it ->
+                if (it.id == rowPos) rowList[index] = row
+            }
+
+            if (row.list.isEmpty())
+                rowList.remove(row)
 
             viewModelScope.launch {
                 _rowUiState.emit(UiState.Loading)
                 delay(50)
-                _rowUiState.emit(UiState.Success(rowList))
+                _rowUiState.emit(UiState.Success(rowList as ArrayList<RowUi>))
             }
+
         }
     }
 }
