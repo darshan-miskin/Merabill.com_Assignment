@@ -28,9 +28,8 @@ class MainRepositoryImpl: MainRepository {
             rows.add(RowDto(rowCounter, boxes))
             rowCounter++
         }
-        //Simulate network call, above code can also be placed in RemoteDataSource.kt
+        //Simulate network/db call, above code can also be placed in LocalDataSource.kt
 
-        //with a little change, data from local data source(database), can also be fetched & inserted here
         emit(Result.Success(rows.map { it.toDomain() } as ArrayList<Row>))
     }
 

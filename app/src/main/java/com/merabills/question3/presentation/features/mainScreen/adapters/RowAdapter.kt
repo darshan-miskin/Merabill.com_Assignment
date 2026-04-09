@@ -15,6 +15,7 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         it.setMaxRecycledViews(1, 60)
     }
 
+    //Storing adapters in a map avoids constant adapter allocation & de-allocation in memory, reducing gc calls.
     private val boxAdapterMap = HashMap<Int, BoxAdapter>()
 
     init {
@@ -52,7 +53,7 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
 
     inner class MainViewHolder(val binding: LayoutRecyclerRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = listener@{ rowId, boxPos -> //rowId & boxPos are correct everytime!
+        val boxClickListener: (rowId: Int, boxPos: Int) -> Unit = { rowId, boxPos -> //rowId & boxPos are correct everytime!
             // absoluteAdapterPosition is sometimes outdated and wrong after scroll
 
             val isRowDeleted = onClick.invoke(rowId, boxPos, boxAdapterMap.getValue(rowId))
