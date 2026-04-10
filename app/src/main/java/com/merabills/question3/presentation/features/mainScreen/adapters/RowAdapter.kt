@@ -31,15 +31,16 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-        val binding =
-            LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
-        binding.rvRow.setRecycledViewPool(viewPool)
-        binding.rvRow.setItemViewCacheSize(5)
-        binding.rvRow.setHasFixedSize(true)
-        binding.rvRow.isNestedScrollingEnabled = false
-        binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
-            it.orientation = LinearLayoutManager.HORIZONTAL
-            it.initialPrefetchItemCount = 6
+        val binding = LayoutRecyclerRowBinding.inflate(LayoutInflater.from(group.context), group, false)
+        binding.rvRow.apply {
+            setRecycledViewPool(viewPool)
+            setItemViewCacheSize(5)
+            setHasFixedSize(true)
+            isNestedScrollingEnabled = false
+            layoutManager = LinearLayoutManager(group.context).also {
+                it.orientation = LinearLayoutManager.HORIZONTAL
+                it.initialPrefetchItemCount = 6
+            }
         }
         return MainViewHolder(binding)
     }
