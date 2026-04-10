@@ -6,6 +6,10 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
 
 ---
 
+<img src="https://raw.githubusercontent.com/darshan-miskin/storage/master/video_nested_recyclerviews.gif" width="250" height="500">
+
+---
+
 ## 🚀 Tech Stack
 
 - **Programming Language:** Kotlin
@@ -57,5 +61,5 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
 
 ### Known issues
 
-- On initial load, there is jank for a couple of frames. This isn't noticeable but the jank counter increments.
+- On initial load, there is jank for a few frames. This isn't noticeable but the jank counter increments.
 - On low-end devices like One Plus Nord CE 2, there is a noticeable frame drop on the first flick scroll(slow scroll works fine). Once the entire list has been traversed, even flick scroll is smooth and without frame drops.
