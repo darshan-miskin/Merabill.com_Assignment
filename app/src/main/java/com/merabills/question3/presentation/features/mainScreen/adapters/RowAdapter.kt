@@ -13,11 +13,10 @@ import com.merabills.question3.databinding.LayoutRecyclerRowBinding
 class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
     ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
     private val viewPool = RecyclerView.RecycledViewPool().also {
-        it.setMaxRecycledViews(1, 60)
+        it.setMaxRecycledViews(BoxAdapter.ITEM_VIEW_TYPE_BOX, 60)
     }
 
-    //Storing adapters in a map avoids constant memory allocation & de-allocation while vertical scrolling as well as
-    //during configuration changes, reducing gc calls.
+    //Storing adapters in a map avoids constant memory allocation & de-allocation while vertical scrolling, reducing gc calls.
     val boxAdapterMap = HashMap<Int, BoxAdapter>()
 
     //saving scroll states for better user experience
@@ -37,9 +36,10 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         binding.rvRow.setRecycledViewPool(viewPool)
         binding.rvRow.setItemViewCacheSize(5)
         binding.rvRow.setHasFixedSize(true)
+        binding.rvRow.isNestedScrollingEnabled = false
         binding.rvRow.layoutManager = LinearLayoutManager(group.context).also {
             it.orientation = LinearLayoutManager.HORIZONTAL
-            it.initialPrefetchItemCount = 5
+            it.initialPrefetchItemCount = 6
         }
         return MainViewHolder(binding)
     }

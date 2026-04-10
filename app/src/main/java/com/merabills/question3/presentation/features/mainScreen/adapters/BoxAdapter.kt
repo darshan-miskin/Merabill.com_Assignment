@@ -11,12 +11,20 @@ import com.merabills.question3.databinding.LayoutRecyclerBoxBinding
 class BoxAdapter(private val rowId: Int, private val onClick: (rowId: Int, boxPos: Int) -> Unit) :
     ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
 
+    companion object {
+        const val ITEM_VIEW_TYPE_BOX = 101
+    }
+
     init {
         setHasStableIds(true)
     }
 
     override fun getItemId(position: Int): Long {
         return getItem(position).id.toLong()
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return ITEM_VIEW_TYPE_BOX
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): BoxViewHolder {

@@ -2,7 +2,6 @@ package com.merabills.question3.presentation.features.mainScreen
 
 import android.os.Bundle
 import android.os.Parcelable
-import android.util.Log
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -15,8 +14,6 @@ import androidx.metrics.performance.JankStats
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
-import com.merabills.question3.domain.models.Row
-import com.merabills.question3.presentation.features.mainScreen.adapters.BoxAdapter
 import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdapter
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.model.RowUi
@@ -33,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     //region Jank stats tracking - do not modify
     private lateinit var jankStatsTracker: JankStats
     private val totalJankyFrames = AtomicInteger(0)
+
     //endregion
     private val viewModel: MainViewModel by viewModels()
     private lateinit var rowAdapter: RowAdapter
@@ -42,11 +40,11 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
 
         //saving scroll states & child adapters during configuration changes
-        val stateMap = HashMap(rowAdapter.scrollStates)
+        val stateMap = rowAdapter.scrollStates
         outState.putSerializable(KEY_SCROLL_STATE, stateMap)
 
-        val childAdapters = HashMap(rowAdapter.boxAdapterMap)
-        outState.putSerializable(KEY_CHILD_ADAPTERS, childAdapters)
+//        val childAdapters = rowAdapter.boxAdapterMap
+//        outState.putSerializable(KEY_CHILD_ADAPTERS, childAdapters)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +76,7 @@ class MainActivity : AppCompatActivity() {
         //endregion
     }
 
-    fun initViews(){
+    fun initViews() {
         rowAdapter = RowAdapter listener@{ rowId, boxPos, boxAdapter ->
             val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
             var row = rowList.find { it.id == rowId }
@@ -105,25 +103,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun restoreState(savedInstanceState: Bundle?){
+    fun restoreState(savedInstanceState: Bundle?) {
         //restoring scroll states & child adapters after configuration changes
         val savedScrolls = savedInstanceState?.getSerializable(KEY_SCROLL_STATE) as? HashMap<Int, Parcelable?>
         if (savedScrolls != null) {
             rowAdapter.scrollStates.putAll(savedScrolls)
         }
-        val childAdapters = savedInstanceState?.getSerializable(KEY_CHILD_ADAPTERS) as? HashMap<Int, BoxAdapter>
-        if (childAdapters != null) {
-            rowAdapter.boxAdapterMap.putAll(childAdapters)
-        }
+//        val childAdapters = savedInstanceState?.getSerializable(KEY_CHILD_ADAPTERS) as? HashMap<Int, BoxAdapter>
+//        if (childAdapters != null) {
+//            rowAdapter.boxAdapterMap.putAll(childAdapters)
+//        }
     }
 
-    fun setObservers(){
+    fun setObservers() {
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED){
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.rowState.collect {
-                    when(it){
-                        is UiState.Error -> {/*TODO: Show error state ui*/}
-                        UiState.Loading -> {/*TODO: Show loading state ui*/}
+                    when (it) {
+                        is UiState.Error -> {/*TODO: Show error state ui*/ }
+                        UiState.Loading -> {/*TODO: Show loading state ui*/ }
                         is UiState.Success<ArrayList<RowUi>> -> {
                             rowAdapter.submitList(it.data)
                         }
