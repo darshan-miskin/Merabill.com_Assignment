@@ -31,6 +31,7 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
 
 ## Project Structure
 
+```
   question3/
   ├── data/
   │   ├── model/
@@ -47,6 +48,7 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
           ├── mainScreen/
           │   └── adapters/
           └── otherScreen
+```
 
 ---
 
