@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             Log.d("asdfPerformance", "ViewProvider created $totalRows rows \t ${viewProvider.rowSize()}")
+            Log.d("asdfPerformance", "ViewProvider created $totalRows boxAdapters \t ${viewProvider.boxAdapterSize()}")
             Log.d("asdfPerformance", "ViewProvider created $totalRows boxes \t ${viewProvider.boxSize()}")
         }
     }
@@ -78,15 +79,6 @@ class MainActivity : AppCompatActivity() {
         //intentionally not using view/databinding here, as binding requires changes in current JankStats setup.
         setContentView(R.layout.activity_main)
 
-        // Metrics state holder can be retrieved regardless of JankStats initialization.
-        metricsStateHolder = PerformanceMetricsState.getHolderForHierarchy(findViewById(android.R.id.content))
-
-        // Initialize JankStats with an aggregator for the current window.
-//        jankStatsAggregator = JankStatsAggregator(window, jankStatsListener)
-
-        // Add the Activity name as state.
-        metricsStateHolder.state?.putState("Activity", javaClass.simpleName)
-
         initViews()
         restoreState(savedInstanceState)
         setObservers()
@@ -99,10 +91,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         val jankStatsListener = JankStats.OnFrameListener { frameData ->
-            if (frameData.isJank) {
+            if (frameData.isJank)
                 totalJankyFramesLiveData.postValue(totalJankyFrames.incrementAndGet())
-                Log.d("asdfframe", frameData.toString())
-            }
         }
         jankStatsTracker = JankStats.createAndTrack(window, jankStatsListener)
 
@@ -114,19 +104,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun initViews() {
-//        val time = measureTime {
-//            val list = ArrayList<TextView>()
-//            repeat(300){
-//                val textView = TextView(this)
-//                textView.layoutParams = ViewGroup.LayoutParams(32.dp, 32.dp)
-//                textView.gravity = Gravity.CENTER
-//                textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-//                list.add(textView)
-//            }
-//        }
-//        findViewById<Button>(R.id.resetButton).text = time.inWholeMilliseconds.toString()
-//        Log.i("asdf time", "${time.inWholeMilliseconds}")
-
         rowAdapter = RowAdapter(viewProvider) listener@{ rowId, boxPos, boxAdapter ->
             val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
             var row = rowList.find { it.id == rowId }

@@ -43,30 +43,12 @@ class RowAdapter(
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-//        val recyclerView = RecyclerView(group.context)
-//        recyclerView.apply {
-//            layoutParams = RecyclerView.LayoutParams(screenWidth, 32.dp)
-//            setRecycledViewPool(viewPool)
-//            setItemViewCacheSize(5)
-//            setHasFixedSize(true)
-//            isNestedScrollingEnabled = false
-//            layoutManager = LinearLayoutManager(group.context).also {
-//                it.orientation = LinearLayoutManager.HORIZONTAL
-////                it.initialPrefetchItemCount = 14
-//            }
-//        }
-//        MainActivity.metricsStateHolder.state?.putState("onCreateViewHolder", "onCreateViewHolder")
-
-//        return MainViewHolder(recyclerView)
         return MainViewHolder(viewProvider.acquireRow().also { it.setRecycledViewPool(viewPool) })
     }
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
 
-//        val adapter = boxAdapterMap.getOrPut(row.id) {
-//            BoxAdapter(viewProvider, row.id, boxClickListener)
-//        }
         val adapter = boxAdapterMap.getOrPut(row.id) {
             viewProvider.acquireBoxAdapter()
         }
@@ -84,8 +66,6 @@ class RowAdapter(
         } else {
             holder.recyclerView.layoutManager?.scrollToPosition(0)
         }
-
-//        MainActivity.metricsStateHolder.state?.putState("onBindViewHolder", "onBindViewHolder")
     }
 
     inner class MainViewHolder(val recyclerView: RecyclerView) :
