@@ -2,15 +2,16 @@ package com.merabills.question3.presentation.features.mainScreen.adapters
 
 import android.os.Parcelable
 import android.view.ViewGroup
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.merabills.question3.presentation.features.mainScreen.ViewProvider
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.RowDiffUtil
-import com.merabills.question3.presentation.utils.dp
 
-class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean) :
-    ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
+class RowAdapter(
+    val viewProvider: ViewProvider,
+    val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean
+) : ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
     private val viewPool = RecyclerView.RecycledViewPool().also {
         it.setMaxRecycledViews(BoxAdapter.ITEM_VIEW_TYPE_BOX, 200)
     }
@@ -42,28 +43,37 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-        val recyclerView = RecyclerView(group.context)
-        recyclerView.apply {
-            layoutParams = RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, 32.dp)
-            setRecycledViewPool(viewPool)
-            setItemViewCacheSize(5)
-            setHasFixedSize(true)
-            isNestedScrollingEnabled = false
-            layoutManager = LinearLayoutManager(group.context).also {
-                it.orientation = LinearLayoutManager.HORIZONTAL
-                it.initialPrefetchItemCount = 14
-            }
-        }
-        return MainViewHolder(recyclerView)
+//        val recyclerView = RecyclerView(group.context)
+//        recyclerView.apply {
+//            layoutParams = RecyclerView.LayoutParams(screenWidth, 32.dp)
+//            setRecycledViewPool(viewPool)
+//            setItemViewCacheSize(5)
+//            setHasFixedSize(true)
+//            isNestedScrollingEnabled = false
+//            layoutManager = LinearLayoutManager(group.context).also {
+//                it.orientation = LinearLayoutManager.HORIZONTAL
+////                it.initialPrefetchItemCount = 14
+//            }
+//        }
+//        MainActivity.metricsStateHolder.state?.putState("onCreateViewHolder", "onCreateViewHolder")
+
+//        return MainViewHolder(recyclerView)
+        return MainViewHolder(viewProvider.acquireRow().also { it.setRecycledViewPool(viewPool) })
     }
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
 
+//        val adapter = boxAdapterMap.getOrPut(row.id) {
+//            BoxAdapter(viewProvider, row.id, boxClickListener)
+//        }
         val adapter = boxAdapterMap.getOrPut(row.id) {
-            BoxAdapter(row.id, boxClickListener)
+            viewProvider.acquireBoxAdapter()
         }
         if (holder.recyclerView.adapter != adapter) {
+            adapter.viewProvider = viewProvider
+            adapter.rowId = row.id
+            adapter.onClick = boxClickListener
             holder.recyclerView.adapter = adapter
         }
         adapter.submitList(row.list)
@@ -74,6 +84,8 @@ class RowAdapter(val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) 
         } else {
             holder.recyclerView.layoutManager?.scrollToPosition(0)
         }
+
+//        MainActivity.metricsStateHolder.state?.putState("onBindViewHolder", "onBindViewHolder")
     }
 
     inner class MainViewHolder(val recyclerView: RecyclerView) :

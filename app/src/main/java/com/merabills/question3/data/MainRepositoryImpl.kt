@@ -7,14 +7,19 @@ import com.merabills.question3.domain.models.Row
 import com.merabills.question3.domain.utils.Result
 import com.merabills.question3.domain.MainRepository
 import com.merabills.question3.presentation.utils.getRandomColor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlin.math.min
 import kotlin.random.Random
 
 class MainRepositoryImpl: MainRepository {
     override fun getMainData(): Flow<Result<ArrayList<Row>>> = flow {
         val rows = ArrayList<RowDto>()
+
+        emit(Result.Loading)
 
         var boxCounter = 0
         var rowCounter = 0
@@ -29,8 +34,8 @@ class MainRepositoryImpl: MainRepository {
             rowCounter++
         }
         //Simulate network/db call, above code can also be placed in LocalDataSource.kt
-
+        delay(500)
         emit(Result.Success(rows.map { it.toDomain() } as ArrayList<Row>))
-    }
+    }.flowOn(Dispatchers.IO)
 
 }
