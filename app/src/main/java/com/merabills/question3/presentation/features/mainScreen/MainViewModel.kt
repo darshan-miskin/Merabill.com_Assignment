@@ -42,20 +42,21 @@ class MainViewModel: ViewModel() {
      * @param boxPos position of box in array which was deleted
      */
     fun deleteData(rowId: Int, boxPos: Int) : Boolean {
-        val currentState = _rowUiState.value
+        var currentState = _rowUiState.value
 
         if (currentState is UiState.Success) {
             val rowList = currentState.data.toMutableList()
-            var row = rowList.find { it.id == rowId }
+            val row = rowList.find { it.id == rowId }
             if (row == null) return false
 
             if (row.list.isEmpty()) {
                 rowList.remove(row)
+                currentState = currentState.copy(data = rowList as ArrayList<RowUi>)
 
                 viewModelScope.launch {
                     _rowUiState.emit(UiState.Loading)
                     delay(50)
-                    _rowUiState.emit(UiState.Success(rowList as ArrayList<RowUi>))
+                    _rowUiState.emit(currentState)
                 }
                 return true
             }

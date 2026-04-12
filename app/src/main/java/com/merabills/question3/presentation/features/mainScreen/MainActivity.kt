@@ -84,6 +84,7 @@ class MainActivity : AppCompatActivity() {
 
             val boxList = row.list.toMutableList()
             boxList.removeAt(boxPos)
+
             row = row.copy(list = boxList as ArrayList<BoxUi>)
             rowList.forEachIndexed { index, it ->
                 if (it.id == rowId) rowList[index] = row
