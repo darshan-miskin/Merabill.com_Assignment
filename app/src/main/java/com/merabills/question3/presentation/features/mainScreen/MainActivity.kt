@@ -14,7 +14,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
-import androidx.metrics.performance.PerformanceMetricsState
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
@@ -39,13 +38,12 @@ class MainActivity : AppCompatActivity() {
     //region Jank stats tracking - do not modify
     private lateinit var jankStatsTracker: JankStats
     private val totalJankyFrames = AtomicInteger(0)
-
     //endregion
     private val viewModel: MainViewModel by viewModels()
     private lateinit var rowAdapter: RowAdapter
     private lateinit var pbLoading: ProgressBar
     private lateinit var recyclerView: RecyclerView
-    private val provider = Provider(this)
+    private val cacheManager = CacheManager(this)
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -92,17 +90,15 @@ class MainActivity : AppCompatActivity() {
         val time = measureTime {
             val totalRows = 60
             repeat(totalRows) {
-                provider.createRow()
-                provider.createRowViewHolder()
+                cacheManager.createRow()
             }
-            repeat(190) {
-                provider.createBoxAdapter()
+            repeat(195) {
+                cacheManager.createBoxAdapter()
             }
 
             val totalBoxes = 800
             repeat(totalBoxes) {
-                provider.createBox()
-                provider.createBoxViewHolder()
+                cacheManager.createBox()
             }
         }
 
@@ -116,7 +112,7 @@ class MainActivity : AppCompatActivity() {
         pbLoading = findViewById(R.id.pb_loading)
         recyclerView = findViewById(R.id.rv_main)
 
-        rowAdapter = RowAdapter(provider) listener@{ rowId, boxPos, boxAdapter ->
+        rowAdapter = RowAdapter(cacheManager) listener@{ rowId, boxPos, boxAdapter ->
             val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
             var row = rowList.find { it.id == rowId }
             if (row == null) return@listener false

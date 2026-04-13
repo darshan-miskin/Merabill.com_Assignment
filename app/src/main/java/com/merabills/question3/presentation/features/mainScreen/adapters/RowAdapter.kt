@@ -5,12 +5,12 @@ import android.util.Log
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.merabills.question3.presentation.features.mainScreen.Provider
+import com.merabills.question3.presentation.features.mainScreen.CacheManager
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.RowDiffUtil
 
 class RowAdapter(
-    val provider: Provider,
+    val cacheManager: CacheManager,
     val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean
 ) : ListAdapter<RowUi, MainViewHolder>(RowDiffUtil()) {
 
@@ -48,11 +48,11 @@ class RowAdapter(
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-        val holder = provider.acquireRowViewHolder()
+        val holder = cacheManager.acquireRowViewHolder()
         holder.recyclerView.setRecycledViewPool(viewPool)
         holder.scrollListener = scrollListener
 
-//        Log.d("asdfRowOnCreate", "cacheMainViewHolderSize: ${provider.rowViewHolderSize()}")
+//        Log.d("asdfRowOnCreate", "cacheMainViewHolderSize: ${cacheManager.rowViewHolderCacheSize()}")
         return holder
     }
 
@@ -60,11 +60,11 @@ class RowAdapter(
         val row = getItem(position)
 
         val adapter = boxAdapterMap.getOrPut(row.id) {
-            provider.acquireBoxAdapter()
+            cacheManager.acquireBoxAdapter()
         }
         if (holder.recyclerView.adapter != adapter) {
-//            Log.d("asdfBoxAdapter", "cacheBoxAdapterSize: ${provider.boxAdapterSize()}")
-            adapter.provider = provider
+//            Log.d("asdfBoxAdapter", "cacheBoxAdapterSize: ${cacheManager.boxAdapterCacheSize()}")
+            adapter.cacheManager = cacheManager
             adapter.rowId = row.id
             adapter.onClick = boxClickListener
             holder.recyclerView.adapter = adapter

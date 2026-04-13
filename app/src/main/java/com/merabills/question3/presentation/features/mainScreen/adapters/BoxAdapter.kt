@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.merabills.question3.presentation.features.mainScreen.Provider
+import com.merabills.question3.presentation.features.mainScreen.CacheManager
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.utils.BoxDiffUtil
 
@@ -16,7 +16,7 @@ class BoxAdapter : ListAdapter<BoxUi, BoxViewHolder>(BoxDiffUtil()) {
         var counter = 1L
     }
 
-    lateinit var provider: Provider
+    lateinit var cacheManager: CacheManager
     var rowId: Int = -1
     lateinit var onClick: (rowId: Int, boxPos: Int) -> Unit
 
@@ -33,9 +33,9 @@ class BoxAdapter : ListAdapter<BoxUi, BoxViewHolder>(BoxDiffUtil()) {
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): BoxViewHolder {
-        val holder = provider.acquireBoxViewHolder()
+        val holder = cacheManager.acquireBoxViewHolder()
         holder.onClick = onClick
-//        Log.d("asdfBoxOnCreate", "cacheBoxViewHolderSize: ${provider.boxViewHolderSize()}")
+//        Log.d("asdfBoxOnCreate", "cacheBoxViewHolderSize: ${cacheManager.boxViewHolderCacheSize()}")
         return holder
     }
 
