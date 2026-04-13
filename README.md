@@ -74,4 +74,4 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
 ## Important Note
 
 - The jank stat api sometimes increases the counter by 1, even before the list is populated. As from the optimization section above, this signals the jank is probably due to the jank stat api itself.
-- On low end devices, the first flick scroll causes increase in counter. As measures have been taken to off load heavy and intensive work even before the view is drawn, this signals hardware limitations.
+- On certain low end devices, the first flick scroll causes increase in counter. As measures have been taken to off load heavy and intensive work even before the view is drawn, this signals hardware limitations.
