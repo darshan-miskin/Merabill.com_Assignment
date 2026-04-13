@@ -34,8 +34,6 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val KEY_SCROLL_STATE = "NESTED_SCROLL_STATE"
         const val KEY_CHILD_ADAPTERS = "CHILD_ADAPTERS"
-
-        lateinit var metricsStateHolder: PerformanceMetricsState.Holder
     }
 
     //region Jank stats tracking - do not modify
@@ -45,32 +43,9 @@ class MainActivity : AppCompatActivity() {
     //endregion
     private val viewModel: MainViewModel by viewModels()
     private lateinit var rowAdapter: RowAdapter
-
     private lateinit var pbLoading: ProgressBar
     private lateinit var recyclerView: RecyclerView
-
-    private val viewProvider = ViewProvider(this)
-
-    private fun cacheViews() = lifecycleScope.launch(Dispatchers.IO) {
-
-        val time = measureTime {
-            val totalRows = 150
-            repeat(totalRows) {
-                viewProvider.createRow()
-                viewProvider.createBoxAdapter()
-            }
-
-            val totalBoxes = 2_000
-            repeat(totalBoxes) {
-                viewProvider.createBox()
-            }
-        }
-
-        Log.d("asdfPerformance", "time to create cache: ${time.inWholeMilliseconds}")
-        Log.d("asdfPerformance", "ViewProvider created rows \t ${viewProvider.rowSize()}")
-        Log.d("asdfPerformance", "ViewProvider created boxAdapters \t ${viewProvider.boxAdapterSize()}")
-        Log.d("asdfPerformance", "ViewProvider created boxes \t ${viewProvider.boxSize()}")
-    }
+    private val provider = Provider(this)
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -112,10 +87,36 @@ class MainActivity : AppCompatActivity() {
         //endregion
     }
 
+    private fun cacheRecyclerViews() = lifecycleScope.launch(Dispatchers.IO) {
+
+        val time = measureTime {
+            val totalRows = 60
+            repeat(totalRows) {
+                provider.createRow()
+                provider.createRowViewHolder()
+            }
+            repeat(190) {
+                provider.createBoxAdapter()
+            }
+
+            val totalBoxes = 800
+            repeat(totalBoxes) {
+                provider.createBox()
+                provider.createBoxViewHolder()
+            }
+        }
+
+//        Log.d("asdfPerformance", "time to create cache: ${time.inWholeMilliseconds}")
+//        Log.d("asdfPerformance", "ViewProvider created rows \t ${provider.rowSize()}")
+//        Log.d("asdfPerformance", "ViewProvider created boxAdapters \t ${provider.boxAdapterSize()}")
+//        Log.d("asdfPerformance", "ViewProvider created boxes \t ${provider.boxSize()}")
+    }
+
     fun initViews() {
         pbLoading = findViewById(R.id.pb_loading)
         recyclerView = findViewById(R.id.rv_main)
-        rowAdapter = RowAdapter(viewProvider) listener@{ rowId, boxPos, boxAdapter ->
+
+        rowAdapter = RowAdapter(provider) listener@{ rowId, boxPos, boxAdapter ->
             val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
             var row = rowList.find { it.id == rowId }
             if (row == null) return@listener false
@@ -138,7 +139,7 @@ class MainActivity : AppCompatActivity() {
             }
             adapter = rowAdapter
             setHasFixedSize(true)
-            setItemViewCacheSize(10)
+            setItemViewCacheSize(40)
         }
     }
 
@@ -157,8 +158,11 @@ class MainActivity : AppCompatActivity() {
     fun setObservers() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                val job = cacheViews()
-                job.join()
+//                if (!viewModel.isCacheLoaded) {
+                    val job = cacheRecyclerViews()
+//                    viewModel.isCacheLoaded = true
+                    job.join()
+//                }
                 viewModel.rowState.collect {
                     when (it) {
                         is UiState.Error -> {/*Show error state ui*/ }

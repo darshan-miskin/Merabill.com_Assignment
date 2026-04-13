@@ -1,21 +1,22 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.merabills.question3.presentation.features.mainScreen.ViewProvider
+import com.merabills.question3.presentation.features.mainScreen.Provider
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.utils.BoxDiffUtil
 
-class BoxAdapter(
-) : ListAdapter<BoxUi, BoxAdapter.BoxViewHolder>(BoxDiffUtil()) {
+class BoxAdapter : ListAdapter<BoxUi, BoxViewHolder>(BoxDiffUtil()) {
 
     companion object {
         const val ITEM_VIEW_TYPE_BOX = 101
+        var counter = 1L
     }
 
-    lateinit var viewProvider: ViewProvider
+    lateinit var provider: Provider
     var rowId: Int = -1
     lateinit var onClick: (rowId: Int, boxPos: Int) -> Unit
 
@@ -32,7 +33,10 @@ class BoxAdapter(
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): BoxViewHolder {
-        return BoxViewHolder(viewProvider.acquireBox())
+        val holder = provider.acquireBoxViewHolder()
+        holder.onClick = onClick
+//        Log.d("asdfBoxOnCreate", "cacheBoxViewHolderSize: ${provider.boxViewHolderSize()}")
+        return holder
     }
 
     override fun onBindViewHolder(holder: BoxViewHolder, position: Int) {
@@ -42,15 +46,19 @@ class BoxAdapter(
         holder.textView.setBackgroundColor(item.color)
     }
 
-    inner class BoxViewHolder(val textView: TextView) :
-        RecyclerView.ViewHolder(textView) {
-        var rowId = -1
+}
 
-        init {
-            textView.setOnClickListener {
-                if (absoluteAdapterPosition < 0) return@setOnClickListener //added safety when clicking fast
-                onClick.invoke(rowId, absoluteAdapterPosition)
-            }
+
+class BoxViewHolder(val textView: TextView) :
+    RecyclerView.ViewHolder(textView) {
+    var rowId = -1
+
+    lateinit var onClick: (rowId: Int, boxPos: Int) -> Unit
+
+    init {
+        textView.setOnClickListener {
+            if (absoluteAdapterPosition < 0) return@setOnClickListener //added safety when clicking fast
+            onClick.invoke(rowId, absoluteAdapterPosition)
         }
     }
 }

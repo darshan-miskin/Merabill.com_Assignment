@@ -1,19 +1,24 @@
 package com.merabills.question3.presentation.features.mainScreen.adapters
 
 import android.os.Parcelable
+import android.util.Log
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.merabills.question3.presentation.features.mainScreen.ViewProvider
+import com.merabills.question3.presentation.features.mainScreen.Provider
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.RowDiffUtil
 
 class RowAdapter(
-    val viewProvider: ViewProvider,
+    val provider: Provider,
     val onClick: (rowId: Int, boxPos: Int, boxAdapter: BoxAdapter) -> Boolean
-) : ListAdapter<RowUi, RowAdapter.MainViewHolder>(RowDiffUtil()) {
+) : ListAdapter<RowUi, MainViewHolder>(RowDiffUtil()) {
+
+    companion object {
+        var counter = 1
+    }
     private val viewPool = RecyclerView.RecycledViewPool().also {
-        it.setMaxRecycledViews(BoxAdapter.ITEM_VIEW_TYPE_BOX, 200)
+        it.setMaxRecycledViews(BoxAdapter.ITEM_VIEW_TYPE_BOX, 250)
     }
 
     //Storing adapters in a map avoids constant memory allocation & de-allocation while vertical scrolling, reducing gc calls.
@@ -43,17 +48,23 @@ class RowAdapter(
     }
 
     override fun onCreateViewHolder(group: ViewGroup, viewType: Int): MainViewHolder {
-        return MainViewHolder(viewProvider.acquireRow().also { it.setRecycledViewPool(viewPool) })
+        val holder = provider.acquireRowViewHolder()
+        holder.recyclerView.setRecycledViewPool(viewPool)
+        holder.scrollListener = scrollListener
+
+//        Log.d("asdfRowOnCreate", "cacheMainViewHolderSize: ${provider.rowViewHolderSize()}")
+        return holder
     }
 
     override fun onBindViewHolder(holder: MainViewHolder, position: Int) {
         val row = getItem(position)
 
         val adapter = boxAdapterMap.getOrPut(row.id) {
-            viewProvider.acquireBoxAdapter()
+            provider.acquireBoxAdapter()
         }
         if (holder.recyclerView.adapter != adapter) {
-            adapter.viewProvider = viewProvider
+//            Log.d("asdfBoxAdapter", "cacheBoxAdapterSize: ${provider.boxAdapterSize()}")
+            adapter.provider = provider
             adapter.rowId = row.id
             adapter.onClick = boxClickListener
             holder.recyclerView.adapter = adapter
@@ -68,17 +79,23 @@ class RowAdapter(
         }
     }
 
-    inner class MainViewHolder(val recyclerView: RecyclerView) :
-        RecyclerView.ViewHolder(recyclerView) {
+    val scrollListener:(position: Int, rv: RecyclerView) -> Unit = scroll@{ position, rv ->
+        if (position < 0 ) return@scroll
+        val key = getItem(position).id
+        scrollStates[key] = rv.layoutManager?.onSaveInstanceState()
+    }
+}
 
-        init {
-            recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (absoluteAdapterPosition < 0 ) return
-                    val key = getItem(absoluteAdapterPosition).id
-                    scrollStates[key] = recyclerView.layoutManager?.onSaveInstanceState()
-                }
-            })
-        }
+class MainViewHolder(val recyclerView: RecyclerView) :
+    RecyclerView.ViewHolder(recyclerView) {
+
+    lateinit var scrollListener:(position: Int, rv: RecyclerView) -> Unit
+
+    init {
+        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                scrollListener.invoke(absoluteAdapterPosition, recyclerView)
+            }
+        })
     }
 }

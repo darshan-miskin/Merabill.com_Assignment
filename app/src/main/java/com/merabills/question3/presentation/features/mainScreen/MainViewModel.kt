@@ -19,6 +19,8 @@ class MainViewModel: ViewModel() {
     private val _rowUiState = MutableStateFlow<UiState<ArrayList<RowUi>>>(UiState.Loading)
     val rowState get() = _rowUiState.asStateFlow()
 
+//    var isCacheLoaded = false
+
     init {
         getRows()
     }
@@ -54,8 +56,6 @@ class MainViewModel: ViewModel() {
                 currentState = currentState.copy(data = rowList as ArrayList<RowUi>)
 
                 viewModelScope.launch {
-//                    _rowUiState.emit(UiState.Loading)
-//                    delay(50)
                     _rowUiState.emit(currentState)
                 }
                 return true
