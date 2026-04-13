@@ -3,7 +3,9 @@ package com.merabills.question3.presentation.features.mainScreen
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.Log
+import android.view.View
 import android.widget.Button
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -20,9 +22,13 @@ import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdap
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.UiState
+import com.merabills.question3.presentation.utils.gone
+import com.merabills.question3.presentation.utils.invisible
+import com.merabills.question3.presentation.utils.visible
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.measureTime
 
 class MainActivity : AppCompatActivity() {
     companion object {
@@ -42,24 +48,25 @@ class MainActivity : AppCompatActivity() {
 
     private val viewProvider = ViewProvider(this)
 
-    private fun cacheViews() {
-        lifecycleScope.launch(Dispatchers.IO) {
+    private fun cacheViews() = lifecycleScope.launch(Dispatchers.IO) {
 
+        val time = measureTime {
             val totalRows = 150
             repeat(totalRows) {
                 viewProvider.createRow()
                 viewProvider.createBoxAdapter()
             }
 
-            val totalBoxes = 10_000
+            val totalBoxes = 2_000
             repeat(totalBoxes) {
                 viewProvider.createBox()
             }
-
-            Log.d("asdfPerformance", "ViewProvider created $totalRows rows \t ${viewProvider.rowSize()}")
-            Log.d("asdfPerformance", "ViewProvider created $totalRows boxAdapters \t ${viewProvider.boxAdapterSize()}")
-            Log.d("asdfPerformance", "ViewProvider created $totalRows boxes \t ${viewProvider.boxSize()}")
         }
+
+        Log.d("asdfPerformance", "time to create cache: ${time.inWholeMilliseconds}")
+        Log.d("asdfPerformance", "ViewProvider created rows \t ${viewProvider.rowSize()}")
+        Log.d("asdfPerformance", "ViewProvider created boxAdapters \t ${viewProvider.boxAdapterSize()}")
+        Log.d("asdfPerformance", "ViewProvider created boxes \t ${viewProvider.boxSize()}")
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -75,7 +82,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        cacheViews()
+//        cacheViews()
         //intentionally not using view/databinding here, as binding requires changes in current JankStats setup.
         setContentView(R.layout.activity_main)
 
@@ -146,11 +153,18 @@ class MainActivity : AppCompatActivity() {
     fun setObservers() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                val job = cacheViews()
+                job.join()
                 viewModel.rowState.collect {
                     when (it) {
-                        is UiState.Error -> {/*TODO: Show error state ui*/ }
-                        UiState.Loading -> {/*TODO: Show loading state ui*/ }
+                        is UiState.Error -> {/*Show error state ui*/ }
+                        UiState.Loading -> {
+                            findViewById<RecyclerView>(R.id.rv_main).invisible()
+                            findViewById<ProgressBar>(R.id.pb_loading).visible()
+                        }
                         is UiState.Success<ArrayList<RowUi>> -> {
+                            findViewById<ProgressBar>(R.id.pb_loading).gone()
+                            findViewById<RecyclerView>(R.id.rv_main).visible()
                             rowAdapter.submitList(it.data)
                         }
                     }
