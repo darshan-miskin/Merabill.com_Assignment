@@ -74,6 +74,7 @@ class RowAdapter(
         init {
             recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (absoluteAdapterPosition < 0 ) return
                     val key = getItem(absoluteAdapterPosition).id
                     scrollStates[key] = recyclerView.layoutManager?.onSaveInstanceState()
                 }

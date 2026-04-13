@@ -46,6 +46,9 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels()
     private lateinit var rowAdapter: RowAdapter
 
+    private lateinit var pbLoading: ProgressBar
+    private lateinit var recyclerView: RecyclerView
+
     private val viewProvider = ViewProvider(this)
 
     private fun cacheViews() = lifecycleScope.launch(Dispatchers.IO) {
@@ -82,7 +85,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-//        cacheViews()
         //intentionally not using view/databinding here, as binding requires changes in current JankStats setup.
         setContentView(R.layout.activity_main)
 
@@ -111,6 +113,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun initViews() {
+        pbLoading = findViewById(R.id.pb_loading)
+        recyclerView = findViewById(R.id.rv_main)
         rowAdapter = RowAdapter(viewProvider) listener@{ rowId, boxPos, boxAdapter ->
             val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
             var row = rowList.find { it.id == rowId }
@@ -128,7 +132,7 @@ class MainActivity : AppCompatActivity() {
             viewModel.deleteData(rowId, boxPos)
         }
 
-        findViewById<RecyclerView>(R.id.rv_main).apply {
+        recyclerView.apply {
             layoutManager = LinearLayoutManager(this@MainActivity).also {
                 it.orientation = LinearLayoutManager.VERTICAL
             }
@@ -159,12 +163,12 @@ class MainActivity : AppCompatActivity() {
                     when (it) {
                         is UiState.Error -> {/*Show error state ui*/ }
                         UiState.Loading -> {
-                            findViewById<RecyclerView>(R.id.rv_main).invisible()
-                            findViewById<ProgressBar>(R.id.pb_loading).visible()
+                            recyclerView.invisible()
+                            pbLoading.visible()
                         }
                         is UiState.Success<ArrayList<RowUi>> -> {
-                            findViewById<ProgressBar>(R.id.pb_loading).gone()
-                            findViewById<RecyclerView>(R.id.rv_main).visible()
+                            if(pbLoading.visibility != View.GONE) pbLoading.gone()
+                            if(pbLoading.visibility != View.VISIBLE) recyclerView.visible()
                             rowAdapter.submitList(it.data)
                         }
                     }

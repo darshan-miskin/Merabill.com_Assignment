@@ -54,8 +54,8 @@ class MainViewModel: ViewModel() {
                 currentState = currentState.copy(data = rowList as ArrayList<RowUi>)
 
                 viewModelScope.launch {
-                    _rowUiState.emit(UiState.Loading)
-                    delay(50)
+//                    _rowUiState.emit(UiState.Loading)
+//                    delay(50)
                     _rowUiState.emit(currentState)
                 }
                 return true
