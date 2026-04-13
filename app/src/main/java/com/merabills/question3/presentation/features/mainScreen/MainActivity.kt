@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-//        Log.d("asdfPerformance", "time to create cache: ${time.inWholeMilliseconds}")
+        Log.d("asdfPerformance", "time to create cache: ${time.inWholeMilliseconds}")
 //        Log.d("asdfPerformance", "ViewProvider created rows \t ${provider.rowSize()}")
 //        Log.d("asdfPerformance", "ViewProvider created boxAdapters \t ${provider.boxAdapterSize()}")
 //        Log.d("asdfPerformance", "ViewProvider created boxes \t ${provider.boxSize()}")
