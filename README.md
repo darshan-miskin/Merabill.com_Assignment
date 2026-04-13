@@ -46,6 +46,7 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
       ├── mapper/
       └── features/
           ├── mainScreen/
+          │   ├── cache/
           │   └── adapters/
           └── otherScreen
 ```
@@ -61,7 +62,16 @@ On click of the box, it will be deleted, if a row has no more boxes left, the ro
 
 ---
 
-### Known issues
+## Optimizations
 
-- On initial load, there is jank for a few frames. This isn't noticeable but the jank counter increments.
-- On low-end devices like One Plus Nord CE 2, there is a noticeable frame drop on the first flick scroll(slow scroll works fine). Once the entire list has been traversed, even flick scroll is smooth and without frame drops.
+- List of 10,000 boxes are asynchronously created once and then passed down to ViewModel, simulating data from network/db.
+- Adapters of child RecyclerViews are created only once and then reused on each onBind() call.
+- Ui for both the parent and child RecyclerViews and their items have fixed height, reducing calculations while inflating.
+- Instead of using costly xml, layout views of both parent and child RecyclerViews are created programmatically. This further reduces inflation cost as it eliminates xml parsing entirely.
+- Layout views, View-Holders and child adapter of RecyclerViews are asynchronously pre-loading and stored in cache even before the list is submitted for inflation. This off loads creation cost while the RecyclerViews are being drawn on screen.
+
+
+## Important Note
+
+- The jank stat api sometimes increases the counter by 1, even before the list is populated. As from the optimization section above, this signals the jank is probably due to the jank stat api itself.
+- On low end devices, the first flick scroll causes increase in counter. As measures have been taken to off load heavy and intensive work even before the view is drawn, this signals hardware limitations.

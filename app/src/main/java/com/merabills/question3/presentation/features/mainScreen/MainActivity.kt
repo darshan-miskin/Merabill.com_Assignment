@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
         //endregion
     }
 
-    private fun cacheRecyclerViews() = lifecycleScope.launch(Dispatchers.IO) {
+    private fun cacheRecyclerViews() = lifecycleScope.launch(Dispatchers.Default) {
 
         val time = measureTime {
             val totalRows = 60
