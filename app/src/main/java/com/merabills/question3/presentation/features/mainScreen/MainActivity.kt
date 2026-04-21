@@ -1,27 +1,53 @@
 package com.merabills.question3.presentation.features.mainScreen
 
 import android.os.Bundle
-import android.os.Parcelable
-import android.widget.Button
-import android.widget.TextView
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.asFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.merabills.question3.R
-import com.merabills.question3.presentation.features.mainScreen.adapters.RowAdapter
 import com.merabills.question3.presentation.model.BoxUi
 import com.merabills.question3.presentation.model.RowUi
 import com.merabills.question3.presentation.utils.UiState
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicInteger
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
     companion object {
         const val KEY_SCROLL_STATE = "NESTED_SCROLL_STATE"
         const val KEY_CHILD_ADAPTERS = "CHILD_ADAPTERS"
@@ -30,106 +56,50 @@ class MainActivity : AppCompatActivity() {
     //region Jank stats tracking - do not modify
     private lateinit var jankStatsTracker: JankStats
     private val totalJankyFrames = AtomicInteger(0)
+    val totalJankyFramesLiveData = MutableLiveData(0)
 
     //endregion
     private val viewModel: MainViewModel by viewModels()
-    private lateinit var rowAdapter: RowAdapter
-
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-
-        //saving scroll states & child adapters during configuration changes
-        val stateMap = rowAdapter.scrollStates
-        outState.putSerializable(KEY_SCROLL_STATE, stateMap)
-
-//        val childAdapters = rowAdapter.boxAdapterMap
-//        outState.putSerializable(KEY_CHILD_ADAPTERS, childAdapters)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //intentionally not using view/databinding here, as binding requires changes in current JankStats setup.
-        setContentView(R.layout.activity_main)
+        setContent {
+            MaterialTheme {
+                Scaffold { paddingValues ->
+                    val uiState by viewModel.rowState.collectAsStateWithLifecycle()
+                    val jankState by totalJankyFramesLiveData.asFlow().collectAsStateWithLifecycle(0)
+                    MainScreen(
+                        paddingValues,
+                        uiState = uiState,
+                        jankState = jankState,
+                        onResetButtonClick = {
+                            totalJankyFramesLiveData.postValue(0)
+                        },
+                    ) { rowUI, boxUi ->
 
-        initViews()
-        restoreState(savedInstanceState)
-        setObservers()
-
-        //region Jank stats tracking - do not modify
-        val totalJankyFramesLiveData = MutableLiveData(0)
-        findViewById<Button>(R.id.resetButton).setOnClickListener {
-            totalJankyFrames.set(0)
-            totalJankyFramesLiveData.value = totalJankyFrames.get()
-        }
-
-        val jankStatsListener = JankStats.OnFrameListener { frameData ->
-            if (frameData.isJank)
-                totalJankyFramesLiveData.postValue(totalJankyFrames.incrementAndGet())
-        }
-        jankStatsTracker = JankStats.createAndTrack(window, jankStatsListener)
-
-        val jankStatsTextView = findViewById<TextView>(R.id.jankStatsTextView)
-        totalJankyFramesLiveData.observe(this) { jankyFrames ->
-            jankStatsTextView.text = getString(R.string.jank_stats, jankyFrames)
-        }
-        //endregion
-    }
-
-    fun initViews() {
-        rowAdapter = RowAdapter listener@{ rowId, boxPos, boxAdapter ->
-            val rowList = (viewModel.rowState.value as UiState.Success<ArrayList<RowUi>>).data
-            var row = rowList.find { it.id == rowId }
-            if (row == null) return@listener false
-
-            val boxList = row.list.toMutableList()
-            boxList.removeAt(boxPos)
-
-            row = row.copy(list = boxList as ArrayList<BoxUi>)
-            rowList.forEachIndexed { index, it ->
-                if (it.id == rowId) rowList[index] = row
-            }
-            boxAdapter.submitList(boxList)
-
-            viewModel.deleteData(rowId, boxPos)
-        }
-
-        findViewById<RecyclerView>(R.id.rv_main).apply {
-            layoutManager = LinearLayoutManager(this@MainActivity).also {
-                it.orientation = LinearLayoutManager.VERTICAL
-            }
-            adapter = rowAdapter
-            setHasFixedSize(true)
-            setItemViewCacheSize(10)
-        }
-    }
-
-    fun restoreState(savedInstanceState: Bundle?) {
-        //restoring scroll states & child adapters after configuration changes
-        val savedScrolls = savedInstanceState?.getSerializable(KEY_SCROLL_STATE) as? HashMap<Int, Parcelable?>
-        if (savedScrolls != null) {
-            rowAdapter.scrollStates.putAll(savedScrolls)
-        }
-//        val childAdapters = savedInstanceState?.getSerializable(KEY_CHILD_ADAPTERS) as? HashMap<Int, BoxAdapter>
-//        if (childAdapters != null) {
-//            rowAdapter.boxAdapterMap.putAll(childAdapters)
-//        }
-    }
-
-    fun setObservers() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.rowState.collect {
-                    when (it) {
-                        is UiState.Error -> {/*TODO: Show error state ui*/ }
-                        UiState.Loading -> {/*TODO: Show loading state ui*/ }
-                        is UiState.Success<ArrayList<RowUi>> -> {
-                            rowAdapter.submitList(it.data)
-                        }
                     }
                 }
             }
         }
+
+        val jankStatsListener = JankStats.OnFrameListener { frameData ->
+            if (frameData.isJank) totalJankyFramesLiveData.postValue(totalJankyFrames.incrementAndGet())
+        }
+        jankStatsTracker = JankStats.createAndTrack(window, jankStatsListener)
+
+        //region Jank stats tracking - do not modify
+//        findViewById<Button>(R.id.resetButton).setOnClickListener {
+//            totalJankyFrames.set(0)
+//            totalJankyFramesLiveData.value = totalJankyFrames.get()
+//        }
+
+
+//        val jankStatsTextView = findViewById<TextView>(R.id.jankStatsTextView)
+//        totalJankyFramesLiveData.observe(this) { jankyFrames ->
+//            jankStatsTextView.text = getString(R.string.jank_stats, jankyFrames)
+//        }
+        //endregion
     }
 
     override fun onResume() {
